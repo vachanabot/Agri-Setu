@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSetu | AI-Powered Direct Agricultural Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Live Stock-Market Style Mandi Ticker -->
+  <div class="ticker-bar" aria-label="Live Agricultural Commodity Ticker">
+    <div class="ticker-badge">
+      <span class="pulse-dot"></span>
+      <span data-i18n="live_mandi_feed">LIVE EXCHANGE</span>
+    </div>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+    <button class="ticker-toggle" id="liveSimToggle" type="button" title="Pause or resume simulated live market bids">
+      <span id="liveSimLabel">Live Feed: ON</span>
+    </button>
+  </div>
+
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="#exchange" class="brand-logo" data-nav="exchange">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="10" fill="#0F3D2E"/>
+              <path d="M18 7C12.5 10.5 10 15.5 10 21C10 24.8 13.1 28 18 28C22.9 28 26 24.8 26 21C26 15.5 23.5 10.5 18 7Z" fill="#22C55E" fill-opacity="0.22" stroke="#4ADE80" stroke-width="1.8"/>
+              <path d="M18 11V27M18 17L22.5 13.5M18 21L13.5 17.5" stroke="#FACC15" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">AgriSetu</span>
+            <span class="brand-tagline" data-i18n="brand_tagline">Direct Farmer-to-Buyer AI Exchange</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="exchange" type="button">
+          <span class="nav-icon" aria-hidden="true">📈</span>
+          <span data-i18n="nav_exchange">Live Bidding</span>
+        </button>
+        <button class="nav-btn" data-tab="sell" type="button">
+          <span class="nav-icon" aria-hidden="true">🌾</span>
+          <span data-i18n="nav_sell">Sell Produce</span>
+        </button>
+        <button class="nav-btn" data-tab="advisor" type="button">
+          <span class="nav-icon" aria-hidden="true">🤖</span>
+          <span data-i18n="nav_advisor">AI Forecast</span>
+        </button>
+        <button class="nav-btn" data-tab="rewards" type="button">
+          <span class="nav-icon" aria-hidden="true">🎁</span>
+          <span data-i18n="nav_rewards">Rewards &amp; AgriMart</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <!-- Role Switcher -->
+        <div class="role-switch" role="group" aria-label="Switch Role">
+          <button type="button" class="role-pill active" id="roleFarmerBtn" data-role="farmer" data-i18n="role_farmer">Farmer</button>
+          <button type="button" class="role-pill" id="roleBuyerBtn" data-role="buyer" data-i18n="role_buyer">Buyer</button>
+        </div>
+
+        <!-- 22 Scheduled Languages Selector -->
+        <div class="lang-picker-wrap">
+          <label for="languageSelect" class="sr-only">Select Language (22 Scheduled Indian Languages)</label>
+          <select id="languageSelect" class="lang-select" aria-label="Language Selector"></select>
+        </div>
+
+        <!-- Voice Quick Launch -->
+        <button type="button" class="icon-action-btn voice-header-btn" id="openVoiceBtn" title="Voice & AI Assistant">
+          <span aria-hidden="true">🎙️</span>
+          <span class="btn-label-sm" data-i18n="voice_btn">Voice AI</span>
+        </button>
+
+        <!-- Real-Time Notifications -->
+        <div class="notif-wrap">
+          <button type="button" class="icon-action-btn" id="notifBellBtn" aria-label="Notifications" aria-expanded="false">
+            <span aria-hidden="true">🔔</span>
+            <span class="notif-count" id="notifCount">3</span>
+          </button>
+          <div class="notif-dropdown hidden" id="notifDropdown" role="region" aria-label="Real-time notifications">
+            <div class="notif-head">
+              <strong data-i18n="notifications_title">Live Market Alerts</strong>
+              <button type="button" class="text-link-btn" id="markAllReadBtn" data-i18n="mark_read">Mark read</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+
+        <!-- Credits Pill -->
+        <button type="button" class="credits-pill" id="headerCreditsBtn" title="View Reward Points">
+          <span aria-hidden="true">🪙</span>
+          <span class="mono" id="headerPointsVal">1,250</span>
+          <span class="credits-unit" data-i18n="pts">pts</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="app-main">
+    <!-- Hero Value / Impact Strip -->
+    <section class="impact-banner" aria-label="Direct Marketplace Overview">
+      <div class="impact-text">
+        <span class="eyebrow-badge" data-i18n="zero_middlemen_badge">0% Middlemen • Direct Mandi-to-Buyer Settlement</span>
+        <h1 data-i18n="hero_title">Transparent Stock-Style Bidding for Indian Farmers</h1>
+        <p data-i18n="hero_subtitle">List harvests in 22 scheduled Indian languages or by voice, receive real-time competitive bids, get AI price forecasts, and earn AgriCredits redeemable on farm tools &amp; inputs.</p>
+      </div>
+      <div class="impact-stats">
+        <div class="stat-tile">
+          <span class="stat-label" data-i18n="stat_active_lots">Active Produce Lots</span>
+          <strong class="stat-value mono" id="statActiveLots">8</strong>
+          <span class="stat-delta up" data-i18n="stat_live_auctions">Live order books</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label" data-i18n="stat_avg_gain">Farmer Price Gain</span>
+          <strong class="stat-value mono">+14.6%</strong>
+          <span class="stat-delta up" data-i18n="stat_vs_mandi">vs traditional mandi</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label" data-i18n="stat_languages">Languages + Voice</span>
+          <strong class="stat-value mono">22 + EN</strong>
+          <span class="stat-delta" data-i18n="stat_scheduled">8th Schedule Indian</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label" data-i18n="stat_your_credits">Your AgriCredits</span>
+          <strong class="stat-value mono" id="statUserCredits">1,250</strong>
+          <span class="stat-delta gold" id="statFarmerTier">Swarna Tier</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE EXCHANGE FLOOR -->
+    <section id="tab-exchange" class="tab-panel active" aria-labelledby="exchange-heading">
+      <div class="section-toolbar">
+        <div>
+          <h2 id="exchange-heading" data-i18n="exchange_heading">Live Produce Exchange Floor</h2>
+          <p class="section-sub" id="roleInstructionText" data-i18n="exchange_sub_farmer">Farmer View: Compare live buyer bids, review AI fair-value estimates, and accept the best offer.</p>
+        </div>
+        <div class="toolbar-filters">
+          <input type="search" id="searchLotsInput" class="search-input" placeholder="Search crop, variety, state, or farmer..." />
+          <select id="categoryFilter" class="filter-select" aria-label="Filter by crop category">
+            <option value="all">All Categories</option>
+            <option value="Grains">Grains &amp; Cereals</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Spices">Spices</option>
+            <option value="Oilseeds">Oilseeds &amp; Pulses</option>
+          </select>
+          <select id="sortLotsSelect" class="filter-select" aria-label="Sort produce lots">
+            <option value="activity">Most Active Bids</option>
+            <option value="premium">Highest % Over Expected</option>
+            <option value="ending">Ending Soonest</option>
+            <option value="price_desc">Highest Price / Quintal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="exchange-layout">
+        <!-- Lots Grid -->
+        <div class="lots-grid" id="lotsGrid"></div>
+
+        <!-- Live Order Book & Trading Terminal Panel -->
+        <aside class="orderbook-panel" id="orderbookPanel" aria-label="Live Bidding Terminal">
+          <!-- Populated dynamically by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: FARMER REGISTRATION & PRODUCE UPLOAD -->
+    <section id="tab-sell" class="tab-panel" aria-labelledby="sell-heading">
+      <div class="sell-layout">
+        <!-- Farmer Profile & Registration Card -->
+        <div class="card profile-card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="farmer_profile_title">Farmer Profile &amp; Verification</h2>
+              <p class="section-sub" data-i18n="farmer_profile_sub">Complete your verified Kisan profile to unlock direct settlement and +150 AgriCredits.</p>
+            </div>
+            <span class="verified-badge" id="profileVerifiedBadge">Verified Farmer</span>
+          </div>
+
+          <form id="farmerProfileForm" class="stack-form">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="farmerNameInput" data-i18n="lbl_farmer_name">Full Name</label>
+                <input type="text" id="farmerNameInput" required value="Rameshwar Patel" />
+              </div>
+              <div class="field">
+                <label for="farmerPhoneInput" data-i18n="lbl_phone">Mobile / UPI ID</label>
+                <input type="text" id="farmerPhoneInput" required value="+91 98260-44120 (ramesh@upi)" />
+              </div>
+              <div class="field">
+                <label for="farmerDistrictInput" data-i18n="lbl_location">Village, District &amp; State</label>
+                <input type="text" id="farmerDistrictInput" required value="Sehore, Madhya Pradesh" />
+              </div>
+              <div class="field">
+                <label for="farmerAcreageInput" data-i18n="lbl_farm_size">Farm Size &amp; FPO</label>
+                <input type="text" id="farmerAcreageInput" required value="8.5 Acres • Malwa Kisan FPO" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-secondary" data-i18n="btn_save_profile">Save &amp; Verify Profile (+150 pts)</button>
+            </div>
+          </form>
+
+          <div class="farmer-my-lots">
+            <h3 data-i18n="my_listings_title">Your Listed Produce &amp; Closed Deals</h3>
+            <div id="myListingsContainer" class="my-listings-list"></div>
+          </div>
+        </div>
+
+        <!-- Produce Listing Upload Form -->
+        <div class="card upload-card">
+          <div class="card-head">
+            <div>
+              <h2 id="sell-heading" data-i18n="upload_produce_title">List Agricultural Produce for Live Bidding</h2>
+              <p class="section-sub" data-i18n="upload_produce_sub">Specify quantity, grade, and expected price. Earn +100 AgriCredits on publishing.</p>
+            </div>
+            <button type="button" class="btn btn-outline-accent" id="voiceFillLotBtn">
+              🎙️ <span data-i18n="btn_voice_fill">Speak to Fill</span>
+            </button>
+          </div>
+
+          <form id="newLotForm" class="stack-form">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="lotCropInput" data-i18n="lbl_crop_name">Crop / Commodity</label>
+                <input type="text" id="lotCropInput" required placeholder="e.g., Sharbati Wheat, Basmati 1121" />
+              </div>
+              <div class="field">
+                <label for="lotCategoryInput" data-i18n="lbl_category">Category</label>
+                <select id="lotCategoryInput">
+                  <option value="Grains">Grains &amp; Cereals</option>
+                  <option value="Vegetables">Vegetables</option>
+                  <option value="Fruits">Fruits</option>
+                  <option value="Spices">Spices</option>
+                  <option value="Oilseeds">Oilseeds &amp; Pulses</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lotQtyInput" data-i18n="lbl_quantity">Available Quantity (Quintals)</label>
+                <input type="number" id="lotQtyInput" min="1" max="5000" required value="35" />
+              </div>
+              <div class="field">
+                <label for="lotGradeInput" data-i18n="lbl_quality">Quality Grade &amp; Certification</label>
+                <select id="lotGradeInput">
+                  <option value="Grade A+ (Export)">Grade A+ (Export Quality)</option>
+                  <option value="Grade A (Organic)">Grade A (Organic Certified)</option>
+                  <option value="Grade A">Grade A (FAQ Standard)</option>
+                  <option value="Grade B">Grade B (Commercial)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lotMoistureInput" data-i18n="lbl_moisture">Moisture / Harvest Notes</label>
+                <input type="text" id="lotMoistureInput" value="11.2% moisture • Freshly cleaned" />
+              </div>
+              <div class="field">
+                <label for="lotDurationInput" data-i18n="lbl_auction_window">Bidding Window</label>
+                <select id="lotDurationInput">
+                  <option value="4">4 Hours (Express Auction)</option>
+                  <option value="12" selected>12 Hours (Standard Day)</option>
+                  <option value="24">24 Hours (Full Market Cycle)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="price-assist-box">
+              <div class="field" style="flex:1;">
+                <label for="lotExpectedPriceInput" data-i18n="lbl_expected_price">Expected Reserve Price (₹ / Quintal)</label>
+                <input type="number" id="lotExpectedPriceInput" min="100" required value="2750" />
+              </div>
+              <button type="button" class="btn btn-ai" id="aiSuggestPriceBtn">
+                ✨ <span data-i18n="btn_ai_price_check">AI Price Guidance</span>
+              </button>
+            </div>
+            <div id="aiPriceGuidanceBanner" class="ai-guidance-note hidden"></div>
+
+            <div class="field">
+              <label for="lotPhotoInput" data-i18n="lbl_photo_upload">Produce Photo (Optional Preview)</label>
+              <input type="file" id="lotPhotoInput" accept="image/*" />
+              <div id="lotPhotoPreview" class="photo-preview hidden"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg" data-i18n="btn_publish_lot">Publish to Live Bidding Exchange (+100 pts)</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI MARKET ANALYSIS & DEMAND FORECASTING -->
+    <section id="tab-advisor" class="tab-panel" aria-labelledby="advisor-heading">
+      <div class="section-toolbar">
+        <div>
+          <h2 id="advisor-heading" data-i18n="advisor_heading">AI Market Intelligence &amp; Demand Forecasting</h2>
+          <p class="section-sub" data-i18n="advisor_sub">Real-time regional mandi benchmarks, 14-day AI demand projections, and intermediary-free profit analysis.</p>
+        </div>
+        <div class="toolbar-filters">
+          <select id="forecastCropSelect" class="filter-select" aria-label="Select crop for forecast"></select>
+        </div>
+      </div>
+
+      <div class="advisor-grid">
+        <!-- Forecast Chart Card -->
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3 id="forecastChartTitle">14-Day AI Price &amp; Demand Forecast</h3>
+              <p class="section-sub" id="forecastSubtitle">Historical benchmark vs AI projected price trajectory (₹ / Quintal)</p>
+            </div>
+            <span class="ai-signal-pill" id="forecastSignalPill">HOLD 4 DAYS (+6.2%)</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="forecastCanvas" width="720" height="280"></canvas>
+          </div>
+          <div class="forecast-metrics" id="forecastMetrics"></div>
+        </div>
+
+        <!-- Profit & Intermediary Eliminator Calculator -->
+        <div class="card calc-card">
+          <h3 data-i18n="profit_calc_title">Direct Trade Profit Calculator</h3>
+          <p class="section-sub" data-i18n="profit_calc_sub">See how much extra you earn by bypassing middlemen, commission agents, and mandi markups.</p>
+
+          <div class="stack-form">
+            <div class="field">
+              <label for="calcQtyInput" data-i18n="lbl_calc_qty">Harvest Quantity (Quintals)</label>
+              <input type="number" id="calcQtyInput" value="50" min="1" max="5000" />
+            </div>
+            <div class="profit-comparison" id="profitComparisonBox"></div>
+          </div>
+
+          <div class="regional-arbitrage">
+            <h4 data-i18n="regional_demand_title">Top Regional Buyer Demand Hotspots</h4>
+            <div id="regionalDemandList" class="demand-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REWARDS & INTEGRATED AGRIMART -->
+    <section id="tab-rewards" class="tab-panel" aria-labelledby="rewards-heading">
+      <div class="rewards-hero-grid">
+        <div class="card wallet-card">
+          <div class="wallet-top">
+            <div>
+              <span class="eyebrow-badge gold" data-i18n="loyalty_badge">Kisan Loyalty &amp; Credit Program</span>
+              <h2 id="rewards-heading" data-i18n="wallet_title">Your AgriCredits Wallet</h2>
+            </div>
+            <div class="wallet-balance">
+              <span class="mono big-pts" id="walletPointsDisplay">1,250</span>
+              <span data-i18n="available_credits">Available AgriCredits</span>
+            </div>
+          </div>
+
+          <div class="earn-rules-grid">
+            <div class="earn-rule">
+              <strong>+150 pts</strong>
+              <span data-i18n="rule_profile">Verify Farmer Profile</span>
+            </div>
+            <div class="earn-rule">
+              <strong>+100 pts</strong>
+              <span data-i18n="rule_upload">List Produce Lot</span>
+            </div>
+            <div class="earn-rule">
+              <strong>+250 pts</strong>
+              <span data-i18n="rule_trade">Accept Bid &amp; Settle</span>
+            </div>
+            <div class="earn-rule">
+              <strong>+50 pts</strong>
+              <span data-i18n="rule_ai">Use AI Price Check</span>
+            </div>
+          </div>
+
+          <h3 data-i18n="recent_activity_title">Recent Points Ledger</h3>
+          <div id="pointsLedgerList" class="ledger-list"></div>
+        </div>
+
+        <div class="card vouchers-card">
+          <h3 data-i18n="redeemed_vouchers_title">Your Redeemed Partner Vouchers</h3>
+          <p class="section-sub" data-i18n="redeemed_vouchers_sub">Show these verified discount codes at partner dealers or online checkout.</p>
+          <div id="vouchersList" class="vouchers-list"></div>
+        </div>
+      </div>
+
+      <div class="section-toolbar" style="margin-top: 24px;">
+        <div>
+          <h2 data-i18n="agrimart_heading">Sponsored Agricultural Equipment &amp; Inputs Marketplace</h2>
+          <p class="section-sub" data-i18n="agrimart_sub">Redeem AgriCredits for exclusive company-sponsored discounts on seeds, fertilizers, tools, and machinery.</p>
+        </div>
+        <div class="toolbar-filters">
+          <select id="martCategoryFilter" class="filter-select" aria-label="Filter equipment marketplace">
+            <option value="all">All Farm Inputs</option>
+            <option value="Seeds">Certified Seeds</option>
+            <option value="Fertilizers">Bio &amp; Crop Nutrition</option>
+            <option value="Tools">Irrigation &amp; Smart Tools</option>
+            <option value="Equipment">Machinery &amp; Rentals</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="agrimartGrid" class="agrimart-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating / Docked Multilingual AI & Voice Assistant Drawer -->
+  <button type="button" class="ai-fab" id="aiFabBtn" aria-label="Open Multilingual AI Assistant">
+    <span class="ai-fab-icon">🤖</span>
+    <span data-i18n="ai_fab_label">Ask AgriMitra AI</span>
+  </button>
+
+  <aside class="ai-drawer hidden" id="aiDrawer" aria-label="AgriMitra Multilingual AI and Voice Assistant">
+    <div class="ai-drawer-head">
+      <div class="ai-identity">
+        <span class="ai-avatar">🌾</span>
+        <div>
+          <strong>AgriMitra AI</strong>
+          <span class="ai-lang-pill" id="aiActiveLangLabel">English</span>
+        </div>
+      </div>
+      <div class="ai-head-actions">
+        <button type="button" class="icon-mini-btn" id="toggleSpeakOutBtn" title="Toggle spoken audio responses">🔊</button>
+        <button type="button" class="icon-mini-btn" id="closeAiDrawerBtn" aria-label="Close AI Assistant">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-quick-prompts" id="aiQuickPrompts"></div>
+
+    <div class="ai-messages" id="aiMessages" role="log" aria-live="polite"></div>
+
+    <div class="ai-voice-status hidden" id="aiVoiceStatus">
+      <div class="voice-waves" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span id="voiceStatusText">Listening in your language...</span>
+      <button type="button" class="text-link-btn" id="stopVoiceBtn">Stop</button>
+    </div>
+
+    <form class="ai-input-bar" id="aiChatForm">
+      <button type="button" class="mic-btn" id="aiMicBtn" title="Speak your question">🎙️</button>
+      <input type="text" id="aiTextInput" placeholder="Ask about crop prices, bidding, or rewards..." autocomplete="off" />
+      <button type="submit" class="send-btn" id="aiSendBtn">Send</button>
+    </form>
+  </aside>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
